@@ -39,6 +39,11 @@ jobs:
           chmod +x "$BIN"
           "$BIN" --failure-threshold warning Dockerfile  
 
+      - name: Audit Python dependencies
+        run: |
+          docker run --rm -v "$PWD:/src:ro" python:3.12-slim sh -c \
+            "pip install -q pip-audit==2.10.1 && pip-audit -r /src/requirements.txt --ignore-vuln CVE-2026-137940"
+
       - name: Check Python syntax
         run: python3 -m py_compile app.py llm_client.py
 
